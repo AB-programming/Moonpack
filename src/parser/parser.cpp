@@ -1,6 +1,7 @@
 #include "parser.h"
 
 #include <stdexcept>
+#include <iostream>
 
 Token& Parser::current() {
     return tokens[pos];
@@ -26,7 +27,20 @@ Token Parser::consume(TokenType type) {
     return advance();
 }
 
-FunctionDeclaration* Parser::parseFunctionDeclaration() {
+std::unique_ptr<BlockStatement> Parser::parseBlockStatement() {
+    consume(TokenType::LeftBrace);
+
+    auto* block = new BlockStatement();
+
+    while (current().type != TokenType::EndOfFile &&
+           current().type != TokenType::RightBrace) {
+        block->addStatement(parseStatementListItem());
+    }
+
+    return std::unique_ptr<BlockStatement>(block);
+}
+
+std::unique_ptr<FunctionDeclaration> Parser::parseFunctionDeclaration() {
     consume(TokenType::Keyword);
     auto* func = new FunctionDeclaration();
     func->name = consume(TokenType::Identifier).value;
@@ -42,22 +56,41 @@ FunctionDeclaration* Parser::parseFunctionDeclaration() {
 
     consume(TokenType::RightParen);
 
-    // TODO handle parseBlockStatement
+    func->setBody(parseBlockStatement());
+
+    return std::unique_ptr<FunctionDeclaration>(func);
 }
 
-ASTNode* Parser::parseStatement() {
-    if (current().value == "function") {
-        return parseFunctionDeclaration();
-    } else if (current().value == "return") {
-        // TODO return parseReturnStatement
+bool Parser::isDeclaration() {
+    if (current().type == TokenType::Keyword && current().value == "function") {
+        return true;
     }
-
-    throw std::runtime_error("Unknown statement");
+    return false;
 }
 
-std::unique_ptr<ASTNode> Parser::parseProgram() {
+std::unique_ptr<Declaration> Parser::parseDeclaration() {
+    if (current().type == TokenType::Keyword && current().value == "function") {
+        return parseFunctionDeclaration();
+    }
+}
+
+std::unique_ptr<Statement> Parser::parseStatement() {
+
+}
+
+std::unique_ptr<StatementListItem> Parser::parseStatementListItem() {
+    if (isDeclaration()) {
+        return std::unique_ptr<StatementListItem>(parseDeclaration());
+    }
+    return std::unique_ptr<StatementListItem>(parseStatement());
+}
+
+std::unique_ptr<Program> Parser::parseProgram() {
     auto* program = new Program();
     while (current().type != TokenType::EndOfFile) {
-
+        auto item = parseStatementListItem();
+        program->children.push_back(std::move(item));
+        advance();
     }
+    return std::unique_ptr<Program>(program);
 }

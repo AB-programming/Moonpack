@@ -1,7 +1,6 @@
 #pragma once
 
 #include <string>
-#include <cstddef>
 #include <vector>
 #include <memory>
 
@@ -32,6 +31,7 @@ enum class NodeType {
     Program,
 
     VariableDeclaration,
+    LexicalDeclaration,
     VariableDeclarator,
 
     FunctionDeclaration,
@@ -41,6 +41,8 @@ enum class NodeType {
     BlockStatement,
     ReturnStatement,
     ExpressionStatement,
+
+    IfStatement,
 
     CallExpression,
     Identifier,
@@ -73,16 +75,62 @@ struct ASTNode {
     explicit ASTNode(NodeType t) : type(t) {}
 };
 
-struct FunctionDeclaration : ASTNode {
-    std::string name;
-    std::vector<std::string> params;
-    std::vector<ASTNode *> body;
-
-    FunctionDeclaration() : ASTNode(NodeType::FunctionDeclaration) {}
+struct Program : ASTNode {
+    Program() : ASTNode(NodeType::Program) {}
 };
 
-struct Program : ASTNode {
-    std::vector<ASTNode *> body;
+struct StatementListItem : ASTNode {
+    explicit StatementListItem(const NodeType type) : ASTNode(type) {}
+};
 
-    Program() : ASTNode(NodeType::Program) {}
+struct Statement : StatementListItem {
+    explicit Statement(NodeType const type) : StatementListItem(type) {}
+};
+
+struct Declaration: StatementListItem {
+    explicit Declaration(NodeType const type) : StatementListItem(type) {}
+};
+
+struct BlockStatement : Statement {
+    BlockStatement() : Statement(NodeType::BlockStatement) {}
+    void addStatement(std::unique_ptr<StatementListItem> item) {
+        children.push_back(std::move(item));
+    }
+};
+
+struct ReturnStatement : Statement {
+    ReturnStatement() : Statement(NodeType::ReturnStatement) {}
+};
+
+struct VariableDeclaration : Declaration {
+    std::string name;
+    VariableDeclaration() : Declaration(NodeType::VariableDeclaration) {}
+};
+
+struct LexicalDeclaration : Declaration {
+    std::string name;
+    LexicalDeclaration() : Declaration(NodeType::LexicalDeclaration) {}
+};
+
+struct IfStatement : Statement {
+    IfStatement() : Statement(NodeType::IfStatement) {}
+};
+
+struct FunctionDeclaration : Declaration {
+    std::string name;
+    std::vector<std::string> params;
+
+    [[nodiscard]] BlockStatement* body() const {
+        if (children.empty()) {
+            return nullptr;
+        }
+
+        return dynamic_cast<BlockStatement *>(children[0].get());
+    }
+
+    void setBody(std::unique_ptr<BlockStatement> body) {
+        children.push_back(std::move(body));
+    }
+
+    FunctionDeclaration() : Declaration(NodeType::FunctionDeclaration) {}
 };

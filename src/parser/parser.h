@@ -20,9 +20,17 @@ private:
 public:
     explicit Parser(std::vector<Token> t) : tokens(std::move(t)) {}
 
-    FunctionDeclaration* parseFunctionDeclaration();
+    bool isDeclaration();
 
-    ASTNode* parseStatement();
+    std::unique_ptr<Statement> parseStatement();
 
-    std::unique_ptr<ASTNode> parseProgram();
+    std::unique_ptr<BlockStatement> parseBlockStatement();
+
+    std::unique_ptr<FunctionDeclaration> parseFunctionDeclaration();
+
+    std::unique_ptr<Declaration> parseDeclaration();
+
+    std::unique_ptr<StatementListItem> parseStatementListItem();
+
+    std::unique_ptr<Program> parseProgram();
 };
