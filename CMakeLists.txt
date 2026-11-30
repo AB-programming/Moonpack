@@ -15,3 +15,5 @@ add_executable(Moonpack
         src/collector.cpp
         src/parser/parser.cpp
 )
+
+#target_link_options(Moonpack PRIVATE -static)
