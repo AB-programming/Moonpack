@@ -1,9 +1,13 @@
 #include "parser.h"
 
+#include <algorithm>
+#include <functional>
 #include <stdexcept>
 #include <iostream>
+#include <unordered_map>
+#include <variant>
 
-Token& Parser::current() {
+Token &Parser::current() {
     return tokens[pos];
 }
 
@@ -30,7 +34,7 @@ Token Parser::consume(TokenType type) {
 std::unique_ptr<BlockStatement> Parser::parseBlockStatement() {
     consume(TokenType::LeftBrace);
 
-    auto* block = new BlockStatement();
+    auto *block = new BlockStatement();
 
     while (current().type != TokenType::EndOfFile &&
            current().type != TokenType::RightBrace) {
@@ -40,9 +44,21 @@ std::unique_ptr<BlockStatement> Parser::parseBlockStatement() {
     return std::unique_ptr<BlockStatement>(block);
 }
 
+std::unique_ptr<IfStatement> Parser::parseIfStatement() {
+    consume(TokenType::Keyword);
+    consume(TokenType::LeftParen);
+    auto ifStmt = new IfStatement();
+    // TODO condition
+    return std::unique_ptr<IfStatement>(ifStmt);
+}
+
+std::unique_ptr<ExpressionStatement> Parser::parseExpressionStatement() {
+    // TODO
+}
+
 std::unique_ptr<FunctionDeclaration> Parser::parseFunctionDeclaration() {
     consume(TokenType::Keyword);
-    auto* func = new FunctionDeclaration();
+    auto *func = new FunctionDeclaration();
     func->name = consume(TokenType::Identifier).value;
     consume(TokenType::LeftParen);
 
@@ -72,21 +88,42 @@ std::unique_ptr<Declaration> Parser::parseDeclaration() {
     if (current().type == TokenType::Keyword && current().value == "function") {
         return parseFunctionDeclaration();
     }
+    return nullptr;
 }
 
 std::unique_ptr<Statement> Parser::parseStatement() {
+    using Node = std::variant<
+        std::unique_ptr<IfStatement>
+    >;
+    static const std::unordered_map<std::string, std::function<Node()> > handler = {
+        {"if", [this] { return parseIfStatement(); }}
+    };
 
+    if (current().type == TokenType::LeftBrace) {
+        return parseBlockStatement();
+    }
+    if (current().type == TokenType::Keyword) {
+        if (const auto it = handler.find(current().value); it != handler.end()) {
+            Node n = it->second();
+            return std::visit([](auto &&ptr) -> std::unique_ptr<Statement> {
+                using T = std::decay_t<decltype(ptr)>;
+                return std::forward<decltype(ptr)>(ptr);
+            }, std::move(n));
+        }
+        throw std::runtime_error("Unexpected token: " + current().value);
+    }
+    // TODO
 }
 
 std::unique_ptr<StatementListItem> Parser::parseStatementListItem() {
     if (isDeclaration()) {
-        return std::unique_ptr<StatementListItem>(parseDeclaration());
+        return parseDeclaration();
     }
-    return std::unique_ptr<StatementListItem>(parseStatement());
+    return parseStatement();
 }
 
 std::unique_ptr<Program> Parser::parseProgram() {
-    auto* program = new Program();
+    auto *program = new Program();
     while (current().type != TokenType::EndOfFile) {
         auto item = parseStatementListItem();
         program->children.push_back(std::move(item));

@@ -113,7 +113,13 @@ struct LexicalDeclaration : Declaration {
 };
 
 struct IfStatement : Statement {
+    std::unique_ptr<StatementListItem> condition;
+
     IfStatement() : Statement(NodeType::IfStatement) {}
+};
+
+struct ExpressionStatement : Statement {
+    ExpressionStatement() : Statement(NodeType::ExpressionStatement) {}
 };
 
 struct FunctionDeclaration : Declaration {

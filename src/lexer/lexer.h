@@ -10,7 +10,7 @@ private:
     std::string source;
     size_t pos = 0;
 
-    char peek(size_t offset = 0);
+    char peek(size_t offset = 0) const;
     char advance();
 
 public:

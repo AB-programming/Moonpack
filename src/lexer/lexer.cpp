@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-char Lexer::peek(size_t offset) {
+char Lexer::peek(const size_t offset) const {
     if (pos + offset >= source.size())
         return '\0';
     return source[pos + offset];
@@ -96,6 +96,21 @@ std::vector<Token> Lexer::tokenize() {
                 TokenType::String, value, start, pos
             });
 
+            continue;
+        }
+
+        // ==, ===
+        if (c == '=' && peek(1) == '=' && peek(2) == '=') {
+            advance();
+            advance();
+            advance();
+            tokens.push_back({TokenType::Operator, "===", start, pos});
+            continue;
+        }
+        if (c == '=' && peek(1) == '=') {
+            advance();
+            advance();
+            tokens.push_back({TokenType::Operator, "==", start, pos});
             continue;
         }
 

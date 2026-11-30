@@ -26,6 +26,10 @@ public:
 
     std::unique_ptr<BlockStatement> parseBlockStatement();
 
+    std::unique_ptr<IfStatement> parseIfStatement();
+
+    std::unique_ptr<ExpressionStatement> parseExpressionStatement();
+
     std::unique_ptr<FunctionDeclaration> parseFunctionDeclaration();
 
     std::unique_ptr<Declaration> parseDeclaration();
