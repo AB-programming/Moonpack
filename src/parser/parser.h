@@ -1,6 +1,12 @@
 #pragma once
 
-#include "../lexer/lexer.h"
+#include "../ast/Token.h"
+#include "../ast/Statement.h"
+#include "../ast/BlockStatement.h"
+#include "../ast/IfStatement.h"
+#include "../ast/ExpressionStatement.h"
+#include "../ast/FunctionDeclaration.h"
+#include "../ast/Program.h"
 
 #include <vector>
 #include <memory>

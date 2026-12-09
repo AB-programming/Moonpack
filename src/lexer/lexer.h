@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../enums.h"
+#include "../ast/Token.h"
 
 #include <string>
 #include <vector>

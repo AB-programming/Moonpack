@@ -1,4 +1,6 @@
-#include "enums.h"
+#pragma once
+
+#include "ast/ASTNode.h"
 
 class ASTVisitor {
 public:

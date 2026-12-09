@@ -1,5 +1,5 @@
 #include "visitor.h"
-#include "enums.h"
+#include "ast/FunctionDeclaration.h"
 
 class FunctionCollector : public ASTVisitor {
 public:
