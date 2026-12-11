@@ -14,6 +14,9 @@ add_executable(Moonpack
         src/lexer/lexer.cpp
         src/collector.cpp
         src/parser/parser.cpp
+        src/parser/declaration.cpp
+        src/parser/statement.cpp
+        src/parser/expression.cpp
 )
 
 #target_link_options(Moonpack PRIVATE -static)

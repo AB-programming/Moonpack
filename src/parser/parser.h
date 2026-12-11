@@ -28,6 +28,10 @@ public:
 
     bool isDeclaration();
 
+    std::unique_ptr<Expression> parseNud();
+
+    std::unique_ptr<Expression> parseExpression(int minBp = 0);
+
     std::unique_ptr<Statement> parseStatement();
 
     std::unique_ptr<BlockStatement> parseBlockStatement();

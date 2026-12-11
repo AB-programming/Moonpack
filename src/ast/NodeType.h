@@ -19,8 +19,10 @@ enum class NodeType {
 
     CallExpression,
     Identifier,
+
     // Literal
     StringLiteral,
+    NumberLiteral,
 
     BinaryExpression,
     AssignmentExpression,

@@ -114,6 +114,20 @@ std::vector<Token> Lexer::tokenize() {
             continue;
         }
 
+        // >=, <=
+        if (c == '>' && peek(1) == '=') {
+            advance();
+            advance();
+            tokens.push_back({TokenType::Operator, ">=", start, pos});
+            continue;
+        }
+        if (c == '<' && peek(1) == '=') {
+            advance();
+            advance();
+            tokens.push_back({TokenType::Operator, "<=", start, pos});
+            continue;
+        }
+
         // Punctuation
         TokenType type = TokenType::Unknown;
 
@@ -141,6 +155,8 @@ std::vector<Token> Lexer::tokenize() {
             case '-':
             case '*':
             case '/':
+            case '>':
+            case '<':
                 type = TokenType::Operator;
                 break;
             case ';':
