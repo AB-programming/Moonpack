@@ -18,6 +18,8 @@ private:
 
     Token& current();
 
+    Token peek(int step = 0);
+
     Token advance();
 
     bool match(TokenType type);

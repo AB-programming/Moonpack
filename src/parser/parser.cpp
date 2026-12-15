@@ -1,10 +1,16 @@
 #include "parser.h"
 
 #include <stdexcept>
-#include <variant>
 
-Token &Parser::current() {
+Token& Parser::current() {
     return tokens[pos];
+}
+
+Token Parser::peek(int step) {
+    if (pos + step >= tokens.size()) {
+        return {.type = TokenType::EndOfFile};
+    }
+    return tokens[pos + step];
 }
 
 Token Parser::advance() {
@@ -37,9 +43,7 @@ std::unique_ptr<StatementListItem> Parser::parseStatementListItem() {
 std::unique_ptr<Program> Parser::parseProgram() {
     auto *program = new Program();
     while (current().type != TokenType::EndOfFile) {
-        auto item = parseStatementListItem();
-        program->children.push_back(std::move(item));
-        advance();
+        program->children.push_back(std::move(parseStatementListItem()));
     }
     return std::unique_ptr<Program>(program);
 }

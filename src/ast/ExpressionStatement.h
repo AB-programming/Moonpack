@@ -3,5 +3,7 @@
 #include "Statement.h"
 
 struct ExpressionStatement : Statement {
-    ExpressionStatement(NodeType const type) : Statement(type) {}
+    std::unique_ptr<Expression> expression;
+
+    ExpressionStatement() : Statement(NodeType::ExpressionStatement) {}
 };
