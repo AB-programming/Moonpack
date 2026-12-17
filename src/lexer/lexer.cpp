@@ -46,7 +46,11 @@ std::vector<Token> Lexer::tokenize() {
                 value == "if" ||
                 value == "else" ||
                 value == "new" ||
-                value == "class") {
+                value == "class" ||
+                value == "import" ||
+                value == "export" ||
+                value == "from" ||
+                value == "return") {
                 type = TokenType::Keyword;
             }
 

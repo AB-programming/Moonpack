@@ -7,7 +7,11 @@ enum class NodeType {
     LexicalDeclaration,
     VariableDeclarator,
 
+    // Delcaration
     FunctionDeclaration,
+    ImportDeclaration,
+    ExportDeclaration,
+
     FunctionExpression,
     ArrowFunctionExpression,
 

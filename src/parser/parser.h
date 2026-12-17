@@ -6,6 +6,8 @@
 #include "../ast/IfStatement.h"
 #include "../ast/ExpressionStatement.h"
 #include "../ast/FunctionDeclaration.h"
+#include "../ast/ImportDeclaration.h"
+#include "../ast/ExportDeclaration.h"
 #include "../ast/Program.h"
 
 #include <vector>
@@ -41,6 +43,10 @@ public:
     std::unique_ptr<IfStatement> parseIfStatement();
 
     std::unique_ptr<ExpressionStatement> parseExpressionStatement();
+
+    std::unique_ptr<ImportDeclaration> parseImportDeclaration();
+
+    std::unique_ptr<ExportDeclaration> parseExportDeclaration();
 
     std::unique_ptr<FunctionDeclaration> parseFunctionDeclaration();
 
