@@ -4,39 +4,45 @@
 
 std::unique_ptr<ImportDeclaration> Parser::parseImportDeclaration() {
     consume(TokenType::Keyword);
-    auto *import = new ImportDeclaration();
+    auto import = std::make_unique<ImportDeclaration>();
     if (current().type != TokenType::LeftBrace && current().type == TokenType::Identifier) {
         import->defaultModule = consume(TokenType::Identifier).value;
     }
     if (current().type == TokenType::LeftBrace) {
         consume(TokenType::LeftBrace);
         while (current().type != TokenType::RightBrace) {
+            import->modules.push_back(consume(TokenType::Identifier).value);
             if (current().type == TokenType::Comma) {
                 consume(TokenType::Comma);
-                continue;
+            } else {
+                break;
             }
-            import->modules.push_back(consume(TokenType::Identifier).value);
         }
         consume(TokenType::RightBrace);
     }
-    consume(TokenType::Keyword);
+    if (current().type == TokenType::Keyword && current().value == "from") {
+        consume(TokenType::Keyword);
+    } else {
+        throw std::runtime_error("Unexpected token: " + current().value);
+    }
     import->source = consume(TokenType::String).value;
     match(TokenType::Semicolon);
-    return std::unique_ptr<ImportDeclaration>(import);
+    return import;
 }
 
 std::unique_ptr<ExportDeclaration> Parser::parseExportDeclaration() {
     consume(TokenType::Keyword);
-    auto *exp = new ExportDeclaration();
+    auto exp = std::make_unique<ExportDeclaration>();
     if (current().type == TokenType::Keyword && current().value == "function") {
         exp->setDeclaration(parseFunctionDeclaration());
     }
-    return std::unique_ptr<ExportDeclaration>(exp);
+    // TODO export other, throw error handle
+    return exp;
 }
 
 std::unique_ptr<FunctionDeclaration> Parser::parseFunctionDeclaration() {
     consume(TokenType::Keyword);
-    auto *func = new FunctionDeclaration();
+    auto func = std::make_unique<FunctionDeclaration>();
     func->name = consume(TokenType::Identifier).value;
     consume(TokenType::LeftParen);
 
@@ -52,7 +58,7 @@ std::unique_ptr<FunctionDeclaration> Parser::parseFunctionDeclaration() {
 
     func->setBody(parseBlockStatement());
 
-    return std::unique_ptr<FunctionDeclaration>(func);
+    return func;
 }
 
 bool Parser::isDeclaration() {

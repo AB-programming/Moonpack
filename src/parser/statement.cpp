@@ -8,7 +8,7 @@
 std::unique_ptr<BlockStatement> Parser::parseBlockStatement() {
     consume(TokenType::LeftBrace);
 
-    auto *block = new BlockStatement();
+    auto block = std::make_unique<BlockStatement>();
 
     while (current().type != TokenType::RightBrace) {
         if (current().type == TokenType::EndOfFile) {
@@ -18,13 +18,13 @@ std::unique_ptr<BlockStatement> Parser::parseBlockStatement() {
     }
 
     consume(TokenType::RightBrace);
-    return std::unique_ptr<BlockStatement>(block);
+    return block;
 }
 
 std::unique_ptr<IfStatement> Parser::parseIfStatement() {
     consume(TokenType::Keyword);
     consume(TokenType::LeftParen);
-    const auto ifStmt = new IfStatement();
+    auto ifStmt = std::make_unique<IfStatement>();
     ifStmt->condition = std::move(parseExpression());
     consume(TokenType::RightParen);
     ifStmt->block = std::move(parseBlockStatement());
@@ -37,9 +37,9 @@ std::unique_ptr<IfStatement> Parser::parseIfStatement() {
         consume(TokenType::Keyword);
         consume(TokenType::LeftParen);
 
-        auto condition = std::move(parseExpression());
+        auto condition = parseExpression();
         consume(TokenType::RightParen);
-        auto block = std::move(parseBlockStatement());
+        auto block = parseBlockStatement();
 
         ifStmt->branches.emplace_back(std::move(condition), std::move(block));
     }
@@ -49,7 +49,7 @@ std::unique_ptr<IfStatement> Parser::parseIfStatement() {
         ifStmt->elseBlock = std::move(parseBlockStatement());
     }
 
-    return std::unique_ptr<IfStatement>(ifStmt);
+    return ifStmt;
 }
 
 std::unique_ptr<ExpressionStatement> Parser::parseExpressionStatement() {
@@ -59,10 +59,25 @@ std::unique_ptr<ExpressionStatement> Parser::parseExpressionStatement() {
     return statement;
 }
 
+std::unique_ptr<ReturnStatement> Parser::parseReturnStatement() {
+    consume(TokenType::Keyword);
+    auto ret = std::make_unique<ReturnStatement>();
+    if (current().type != TokenType::Semicolon
+        && current().type != TokenType::RightBrace
+        && current().type != TokenType::EndOfFile) {
+        ret->argument = parseExpression();
+        match(TokenType::Semicolon);
+    } else if (current().type == TokenType::Semicolon) {
+        consume(TokenType::Semicolon);
+    }
+    return ret;
+}
+
 std::unique_ptr<Statement> Parser::parseStatement() {
     using Handler = std::unique_ptr<Statement> (*)(Parser &);
     static const std::unordered_map<std::string, Handler> handlers = {
-        {"if", [](Parser& parser) -> std::unique_ptr<Statement> { return parser.parseIfStatement(); }}
+        {"if", [](Parser& parser) -> std::unique_ptr<Statement> { return parser.parseIfStatement(); }},
+        {"return", [](Parser& parser) -> std::unique_ptr<Statement> { return parser.parseReturnStatement(); }}
     };
 
     if (current().type == TokenType::LeftBrace) {

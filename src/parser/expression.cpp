@@ -53,6 +53,10 @@ std::unique_ptr<Expression> Parser::parseNud() {
 std::unique_ptr<Expression> Parser::parseExpression(int minBp) {
     auto left = parseNud();
 
+    while (current().type == TokenType::LeftParen) {
+        left = parseCallExpression(std::move(left));
+    }
+
     while (true) {
         Token op = current();
         auto bp = infixBindingPower(op);
@@ -71,3 +75,18 @@ std::unique_ptr<Expression> Parser::parseExpression(int minBp) {
     return left;
 }
 
+std::unique_ptr<CallExpression> Parser::parseCallExpression(std::unique_ptr<Expression> callee) {
+    auto call = std::make_unique<CallExpression>();
+    call->callee = std::move(callee);
+    consume(TokenType::LeftParen);
+    while (current().type != TokenType::RightParen) {
+        call->arguments.push_back(parseExpression());
+        if (current().type == TokenType::Comma) {
+            consume(TokenType::Comma);
+        } else {
+            break;
+        }
+    }
+    consume(TokenType::RightParen);
+    return call;
+}

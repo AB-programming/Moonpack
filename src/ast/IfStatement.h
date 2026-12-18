@@ -2,6 +2,7 @@
 
 #include "Statement.h"
 #include "Expression.h"
+#include "BlockStatement.h"
 
 struct IfStatement : Statement {
     struct Branch {

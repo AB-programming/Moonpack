@@ -8,7 +8,7 @@ Token& Parser::current() {
 
 Token Parser::peek(int step) {
     if (pos + step >= tokens.size()) {
-        return {.type = TokenType::EndOfFile};
+        return {TokenType::EndOfFile, "", 0, 0};
     }
     return tokens[pos + step];
 }
@@ -41,9 +41,9 @@ std::unique_ptr<StatementListItem> Parser::parseStatementListItem() {
 }
 
 std::unique_ptr<Program> Parser::parseProgram() {
-    auto *program = new Program();
+    auto program = std::make_unique<Program>();
     while (current().type != TokenType::EndOfFile) {
         program->children.push_back(std::move(parseStatementListItem()));
     }
-    return std::unique_ptr<Program>(program);
+    return program;
 }
